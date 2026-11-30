@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kamba | Mis tareas</title>
+  <style>
+    :root {
+      font-family: Georgia, serif;
+      color: #242a28;
+      background: #f3f5f2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 20px;
+    }
+
+    header { margin-bottom: 32px; }
+    h1 { margin: 0 0 8px; font-size: 2rem; }
+    header p { margin: 0; color: #59645f; }
+
+    form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+
+    input, button {
+      font: inherit;
+      border-radius: 4px;
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid #aeb9b3;
+      background: white;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid #78877e;
+      background: white;
+      padding: 8px 12px;
+    }
+
+    button:hover { background: #e6ece8; }
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid #d88a4b;
+      outline-offset: 2px;
+    }
+
+    .add {
+      background: #245c49;
+      border-color: #245c49;
+      color: white;
+    }
+
+    .add:hover { background: #174636; }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .column {
+      border-top: 4px solid #a4aea7;
+      padding-top: 12px;
+    }
+
+    .column:nth-child(2) { border-color: #d88a4b; }
+    .column:nth-child(3) { border-color: #4a8f69; }
+
+    h2 { font-size: 1.15rem; margin: 0 0 16px; }
+    .count { color: #66716b; font-size: 0.9rem; }
+
+    .task {
+      background: white;
+      border: 1px solid #dce3de;
+      border-radius: 4px;
+      padding: 14px;
+      margin-bottom: 10px;
+      overflow-wrap: anywhere;
+    }
+
+    .task p { margin: 0 0 14px; }
+
+    .actions { display: flex; gap: 6px; }
+    .actions button { padding: 5px 10px; }
+    .delete { margin-left: auto; color: #a13838; }
+
+    @media (max-width: 700px) {
+      body { padding: 24px 16px; }
+      .board { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Kamba</h1>
+    <p>Mis tareas de programación</p>
+  </header>
+
+  <form id="task-form">
+    <input id="task-input" aria-label="Nueva tarea"
+           placeholder="Escribe una tarea" maxlength="160" required>
+    <button class="add" type="submit">Añadir tarea</button>
+  </form>
+
+  <main class="board">
+    <section class="column">
+      <h2>Backlog <span class="count" id="count-backlog"></span></h2>
+      <div id="backlog"></div>
+    </section>
+    <section class="column">
+      <h2>Doing <span class="count" id="count-doing"></span></h2>
+      <div id="doing"></div>
+    </section>
+    <section class="column">
+      <h2>Finish <span class="count" id="count-finish"></span></h2>
+      <div id="finish"></div>
+    </section>
+  </main>
+
+  <script>
+    const storageKey = "kamba-tasks";
+    const states = ["backlog", "doing", "finish"];
+    const form = document.querySelector("#task-form");
+    const input = document.querySelector("#task-input");
+
+    let tasks = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
+      if (Array.isArray(saved)) tasks = saved;
+    } catch {
+      console.warn("No se pudieron cargar las tareas guardadas.");
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(tasks));
+      } catch {
+        alert("No se pudieron guardar las tareas en este navegador.");
+      }
+      render();
+    }
+
+    function makeButton(symbol, label, action) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = symbol;
+      button.title = label;
+      button.setAttribute("aria-label", label);
+      button.addEventListener("click", action);
+      return button;
+    }
+
+    function render() {
+      for (const state of states) {
+        const container = document.getElementById(state);
+        const stateTasks = tasks.filter(task => task.state === state);
+        container.replaceChildren();
+        document.getElementById(`count-${state}`).textContent =
+          `(${stateTasks.length})`;
+
+        for (const task of stateTasks) {
+          const card = document.createElement("article");
+          card.className = "task";
+
+          const title = document.createElement("p");
+          title.textContent = task.title;
+
+          const actions = document.createElement("div");
+          actions.className = "actions";
+          const position = states.indexOf(state);
+
+          if (position > 0) {
+            actions.append(makeButton("←", "Mover a la columna anterior", () => {
+              task.state = states[position - 1];
+              save();
+            }));
+          }
+
+          if (position < states.length - 1) {
+            actions.append(makeButton("→", "Mover a la columna siguiente", () => {
+              task.state = states[position + 1];
+              save();
+            }));
+          }
+
+          const remove = makeButton("×", "Eliminar tarea", () => {
+            tasks = tasks.filter(item => item !== task);
+            save();
+          });
+          remove.className = "delete";
+          actions.append(remove);
+
+          card.append(title, actions);
+          container.append(card);
+        }
+      }
+    }
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const title = input.value.trim();
+      if (!title) return;
+
+      tasks.push({ title, state: "backlog" });
+      input.value = "";
+      save();
+      input.focus();
+    });
+
+    render();
+  </script>
+</body>
+</html>
