@@ -1,0 +1,364 @@
+/* Estilos del tablero Kanban, sus columnas y tarjetas. */
+:root {
+  color-scheme: light;
+  --paper: #f4f3ee;
+  --ink: #202522;
+  --muted: #777d76;
+  --line: #dedfd7;
+  --panel: #fbfaf6;
+  --green: #537b62;
+  --amber: #c58a38;
+  --blue: #577d91;
+  font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image: radial-gradient(#d7d8d0 0.65px, transparent 0.65px);
+  background-size: 15px 15px;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.topbar {
+  height: 66px;
+  padding: 0 clamp(20px, 6vw, 88px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  background: rgba(251, 250, 246, 0.88);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  color: #fff;
+  background: var(--green);
+  border-radius: 7px;
+  font-family: Georgia, serif;
+  font-size: 17px;
+}
+
+.brand-dot,
+.title-period {
+  color: var(--green);
+}
+
+.topbar-note,
+.eyebrow,
+.footer span:last-child {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.workspace {
+  width: min(1120px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 62px 0 30px;
+}
+
+.intro {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 34px;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+}
+
+h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(38px, 6vw, 58px);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.subtitle {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.task-summary {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+
+.column {
+  min-height: 310px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--column-color);
+  background: rgba(251, 250, 246, 0.92);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.backlog {
+  --column-color: var(--blue);
+}
+
+.doing {
+  --column-color: var(--amber);
+}
+
+.finished {
+  --column-color: var(--green);
+}
+
+.column.is-over {
+  border-color: var(--column-color);
+  background: #fffefb;
+}
+
+.column-header,
+.column-name {
+  display: flex;
+  align-items: center;
+}
+
+.column-header {
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.column-name {
+  gap: 9px;
+}
+
+.column-name h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--column-color);
+}
+
+.column-count {
+  min-width: 24px;
+  padding: 3px 7px;
+  color: var(--muted);
+  background: #eeeee8;
+  border-radius: 10px;
+  font-size: 11px;
+  text-align: center;
+}
+
+.add-form {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.add-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  outline: none;
+  background: #fffefb;
+  font-size: 12px;
+}
+
+.add-form input:focus {
+  border-color: var(--column-color);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--column-color) 18%, transparent);
+}
+
+.add-form button {
+  flex: 0 0 34px;
+  border: 0;
+  border-radius: 4px;
+  color: white;
+  background: var(--column-color);
+  cursor: pointer;
+  font-size: 21px;
+  line-height: 1;
+}
+
+.task-list {
+  display: grid;
+  gap: 9px;
+}
+
+.task-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #e4e3dc;
+  border-radius: 4px;
+  background: #fffefb;
+  box-shadow: 0 2px 5px rgba(32, 37, 34, 0.035);
+  cursor: grab;
+  animation: appear 180ms ease-out both;
+}
+
+.task-card:active {
+  cursor: grabbing;
+}
+
+.task-card.dragging {
+  opacity: 0.4;
+}
+
+.task-title {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.delete-task {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  color: #888d85;
+  background: transparent;
+  cursor: pointer;
+  font-size: 17px;
+  line-height: 1;
+}
+
+.delete-task:hover,
+.delete-task:focus-visible {
+  color: #a4493d;
+  background: #f5e9e5;
+}
+
+.empty-state {
+  margin: 18px 0 0;
+  color: #969a92;
+  font-size: 12px;
+}
+
+.column.has-tasks .empty-state {
+  display: none;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 760px) {
+  .workspace {
+    padding-top: 42px;
+  }
+
+  .board {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .column {
+    min-height: 180px;
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar {
+    padding: 0 18px;
+  }
+
+  .topbar-note,
+  .footer span:last-child {
+    display: none;
+  }
+
+  .workspace {
+    width: calc(100% - 32px);
+  }
+
+  .intro {
+    align-items: start;
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
