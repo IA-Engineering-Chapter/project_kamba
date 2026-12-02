@@ -1,0 +1,7 @@
+# Dependencias instaladas por npm.
+node_modules/
+
+# Resultados e informes generados por Playwright.
+test-results/
+playwright-report/
+playwright/.cache/

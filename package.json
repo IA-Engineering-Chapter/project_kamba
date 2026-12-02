@@ -1,0 +1,12 @@
+{
+  "name": "kamba-kanban",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tablero Kanban estático con pruebas E2E en Playwright",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1"
+  }
+}

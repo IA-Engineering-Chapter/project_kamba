@@ -1,0 +1,112 @@
+<!doctype html>
+<!-- Estructura semántica del tablero Kanban Kamba. -->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1117">
+  <title>Tablero Kanban | Kamba</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Kamba, inicio">
+      <span class="brand-mark" aria-hidden="true">K</span>
+      <span>Kamba<span class="brand-dot">/</span></span>
+    </a>
+    <span class="topbar-note">ESPACIO DE TRABAJO <span aria-hidden="true">/</span> PERSONAL</span>
+  </header>
+
+  <main class="workspace">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">TABLERO DE PROYECTO <span aria-hidden="true">·</span> 01</p>
+        <h1 id="page-title">En movimiento<span class="title-period">.</span></h1>
+        <p class="subtitle">Un lugar claro para el siguiente paso.</p>
+      </div>
+      <button class="primary-button" id="open-task-dialog" type="button">
+        <span aria-hidden="true">+</span> Nueva tarjeta
+      </button>
+    </section>
+
+    <section class="toolbar" aria-label="Controles del tablero">
+      <div class="filters" role="group" aria-label="Filtrar por prioridad">
+        <button class="filter-button is-active" type="button" data-filter="all" aria-pressed="true">Todas</button>
+        <button class="filter-button" type="button" data-filter="alta" aria-pressed="false">Alta</button>
+        <button class="filter-button" type="button" data-filter="media" aria-pressed="false">Media</button>
+        <button class="filter-button" type="button" data-filter="baja" aria-pressed="false">Baja</button>
+      </div>
+      <p class="task-summary" id="task-summary" aria-live="polite"></p>
+    </section>
+
+    <section class="board" aria-label="Tablero Kanban">
+      <section class="column todo" data-status="todo" aria-labelledby="todo-title">
+        <header class="column-header">
+          <div class="column-name"><span class="status-dot" aria-hidden="true"></span><h2 id="todo-title">To Do</h2></div>
+          <span class="column-count" aria-label="Tarjetas visibles">0</span>
+        </header>
+        <div class="task-list" data-list="todo"></div>
+        <p class="empty-state">No hay tarjetas en esta columna.</p>
+      </section>
+      <section class="column in-progress" data-status="in-progress" aria-labelledby="in-progress-title">
+        <header class="column-header">
+          <div class="column-name"><span class="status-dot" aria-hidden="true"></span><h2 id="in-progress-title">In Progress</h2></div>
+          <span class="column-count" aria-label="Tarjetas visibles">0</span>
+        </header>
+        <div class="task-list" data-list="in-progress"></div>
+        <p class="empty-state">No hay tarjetas en esta columna.</p>
+      </section>
+      <section class="column done" data-status="done" aria-labelledby="done-title">
+        <header class="column-header">
+          <div class="column-name"><span class="status-dot" aria-hidden="true"></span><h2 id="done-title">Done</h2></div>
+          <span class="column-count" aria-label="Tarjetas visibles">0</span>
+        </header>
+        <div class="task-list" data-list="done"></div>
+        <p class="empty-state">No hay tarjetas en esta columna.</p>
+      </section>
+    </section>
+
+    <footer class="footer">
+      <span>Los cambios se guardan en este navegador.</span>
+      <span>KAMBA <span aria-hidden="true">/</span> TABLERO</span>
+    </footer>
+  </main>
+
+  <dialog class="task-dialog" aria-labelledby="dialog-title">
+    <form class="task-form" id="task-form" novalidate>
+      <header class="dialog-header">
+        <div><p class="eyebrow">NUEVO ELEMENTO</p><h2 id="dialog-title">Crear tarjeta</h2></div>
+        <button class="icon-button close-dialog" type="button" aria-label="Cerrar diálogo">×</button>
+      </header>
+      <div class="field">
+        <label for="task-title">Título</label>
+        <input id="task-title" name="title" type="text" maxlength="100" required aria-describedby="title-error">
+        <p class="field-error" id="title-error" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="task-description">Descripción <span>(opcional)</span></label>
+        <textarea id="task-description" name="description" rows="3" maxlength="500"></textarea>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="task-priority">Prioridad</label>
+          <select id="task-priority" name="priority">
+            <option value="alta">Alta</option><option value="media" selected>Media</option><option value="baja">Baja</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="task-status">Columna</label>
+          <select id="task-status" name="status">
+            <option value="todo">To Do</option><option value="in-progress">In Progress</option><option value="done">Done</option>
+          </select>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button class="secondary-button cancel-dialog" type="button">Cancelar</button>
+        <button class="primary-button" type="submit">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
