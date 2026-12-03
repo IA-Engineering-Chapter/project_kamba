@@ -3,6 +3,7 @@ const STORAGE_VERSION = 1;
 const STATUSES = ["todo", "in-progress", "done"];
 const PRIORITIES = ["alta", "media", "baja"];
 const PRIORITY_LABELS = { alta: "Alta", media: "Media", baja: "Baja" };
+const SAVE_ERROR = "No se pudieron guardar los cambios; seguirán disponibles durante esta sesión.";
 
 const initialTasks = [
   {
@@ -56,6 +57,7 @@ const titleInput = document.querySelector("#task-title");
 const titleError = document.querySelector("#title-error");
 const announcements = document.querySelector("#announcements");
 const taskSummary = document.querySelector("#task-summary");
+const storageWarning = document.querySelector("#storage-warning");
 let tasks = loadTasks();
 let activeFilter = "all";
 let idSequence = 0;
@@ -115,13 +117,21 @@ function saveTasks() {
       version: STORAGE_VERSION,
       tasks
     }));
+    storageWarning.hidden = true;
+    return true;
   } catch {
-    announce("No se pudieron guardar los cambios; seguirán disponibles durante esta sesión.");
+    storageWarning.textContent = SAVE_ERROR;
+    storageWarning.hidden = false;
+    return false;
   }
 }
 
 function announce(message) {
   announcements.textContent = message;
+}
+
+function announceChange(message, saved) {
+  announce(saved ? message : `${SAVE_ERROR} ${message}`);
 }
 
 function visibleTasks(status) {
@@ -171,9 +181,9 @@ function createTaskCard(task, isCompleting = false) {
   deleteButton.setAttribute("aria-label", `Borrar tarea: ${task.title}`);
   deleteButton.addEventListener("click", () => {
     tasks = tasks.filter((item) => item.id !== task.id);
-    saveTasks();
+    const saved = saveTasks();
     render();
-    announce(`Tarea borrada: ${task.title}`);
+    announceChange(`Tarea borrada: ${task.title}`, saved);
   });
   header.append(title, deleteButton);
 
@@ -272,10 +282,10 @@ taskForm.addEventListener("submit", (event) => {
     status: taskForm.elements.status.value
   };
   tasks.push(task);
-  saveTasks();
+  const saved = saveTasks();
   render();
   closeDialog();
-  announce(`Tarea creada: ${task.title}`);
+  announceChange(`Tarea creada: ${task.title}`, saved);
 });
 
 document.querySelectorAll(".filter-button").forEach((button) => {
@@ -311,9 +321,9 @@ board.querySelectorAll(".column").forEach((column) => {
 
     const enteredDone = status === "done" && task.status !== "done";
     task.status = status;
-    saveTasks();
+    const saved = saveTasks();
     render(enteredDone ? task.id : null);
-    announce(`${task.title} movida a ${column.querySelector("h2").textContent}.`);
+    announceChange(`${task.title} movida a ${column.querySelector("h2").textContent}.`, saved);
   });
 });
 

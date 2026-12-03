@@ -208,6 +208,15 @@ h1 {
   background: #1f3b63;
 }
 
+.storage-warning {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3);
+  color: var(--color-danger);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-small);
+  font-size: 13px;
+}
+
 .board {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -8,7 +8,7 @@ description: Verifica que un cambio en el tablero Kanban cumple KANBAN_SPEC.md y
 | Campo | Valor |
 |---|---|
 | ID | `kanban-spec-guard` |
-| Versión | `0.1.0` |
+| Versión | `0.1.1` |
 | Estado | Borrador (experimental) |
 
 ## Cuándo usarlo
@@ -36,7 +36,13 @@ description: Verifica que un cambio en el tablero Kanban cumple KANBAN_SPEC.md y
 1. El JSON del script, sin editar.
 2. Resultado de `npm test`: pasadas, fallidas o `NO_VERIFICADO`.
 3. Hallazgos, cada uno con sección de la spec, archivo, línea, severidad (`bloqueante` o `sugerencia`) y propuesta.
-4. Veredicto: `CUMPLE`, `NO_CUMPLE` o `INCOMPLETO` (algo quedó sin verificar).
+4. Veredicto, según la primera fila que aplique:
+
+| Situación | Veredicto |
+|---|---|
+| Al menos un bloqueante confirmado | `NO_CUMPLE`, indicando lo no verificado |
+| Sin bloqueantes, pero algo quedó sin verificar | `INCOMPLETO` |
+| Todo verificado y sin bloqueantes | `CUMPLE` |
 
 Todo incumplimiento de `.github/copilot-instructions.md` es `bloqueante`.
 
@@ -48,7 +54,7 @@ Todo incumplimiento de `.github/copilot-instructions.md` es `bloqueante`.
 - No sustituye las pruebas ni la revisión humana.
 
 ## Evidencia a conservar
-Pega en la descripción o en un comentario del PR: `kanban-spec-guard@0.1.0`, el commit evaluado, la fecha, el JSON, el resultado de las pruebas y el veredicto. No subas informes al repositorio.
+Pega en la descripción o en un comentario del PR: `kanban-spec-guard@0.1.1`, el commit evaluado, la fecha, el JSON, el resultado de las pruebas y el veredicto. No subas informes al repositorio.
 
 ## Versionado
 SemVer. MAJOR: cambian entradas, formato de salida o propósito. MINOR: comprobaciones o campos nuevos compatibles. PATCH: correcciones sin cambiar el contrato. Mientras sea `0.x` es experimental. Desde `1.0.0`, una versión publicada no se sobrescribe: se etiqueta (`kanban-spec-guard@1.0.0`) y se referencia exacta.

@@ -9,6 +9,7 @@ Tablero Kanban estático, adaptable y accesible para organizar tareas en **To Do
 - Filtrar todas las columnas por prioridad.
 - Mover tarjetas entre columnas mediante arrastrar y soltar.
 - Guardar y restaurar el tablero en el almacenamiento local del navegador.
+- Avisar cuando los cambios no se pueden guardar.
 - Diseño oscuro responsive y compatible con movimiento reducido.
 
 La aplicación de producción usa HTML semántico, CSS vanilla y JavaScript moderno. No requiere frameworks, dependencias de producción ni un proceso de compilación.

@@ -99,7 +99,7 @@ La aplicación vive en la raíz: no crear `kanban/` ni `script.js`. No subir sec
 - Se guarda al crear, mover o borrar.
 - Sin datos guardados se cargan las tarjetas iniciales. Una lista vacía válida se respeta.
 - Con JSON corrupto, versión desconocida o alguna tarea inválida, se descarta lo guardado y se cargan las tarjetas iniciales.
-- Si el almacenamiento está bloqueado o falla, el tablero sigue funcionando en memoria sin errores no controlados. Si falla al guardar, se anuncia al usuario.
+- Si el almacenamiento está bloqueado o falla, el tablero sigue funcionando en memoria sin errores no controlados. Si falla al guardar al crear, mover o borrar, se muestra un aviso visible y un único anuncio `aria-live` con el error y la acción realizada. El aviso se oculta cuando un guardado posterior funciona.
 
 ## 5. Interfaz y accesibilidad
 
@@ -126,7 +126,7 @@ Playwright levanta `tests/serve.js` en `http://127.0.0.1:4173`. Las pruebas E2E 
 - Filtros, `aria-pressed` y contadores.
 - Drag & drop y animación de Done.
 - Borrado y estado vacío.
-- Persistencia tras recarga, datos inválidos, almacenamiento bloqueado y lista vacía.
+- Persistencia tras recarga, datos inválidos, almacenamiento bloqueado, fallo al guardar y lista vacía.
 - Vista móvil.
 
 ## 7. Criterios de terminado

@@ -192,3 +192,48 @@ test("la vista móvil apila columnas y evita desbordamiento horizontal", async (
   expect(dimensions.columns[2].top).toBeGreaterThan(dimensions.columns[1].top);
   expect(dimensions.columns.every(({ left, right }) => left >= 0 && right <= dimensions.viewportWidth)).toBe(true);
 });
+
+test("avisa cuando falla el guardado al crear, mover y borrar", async ({ page }) => {
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException("Quota exceeded", "QuotaExceededError");
+    };
+  });
+  const failure = "No se pudieron guardar los cambios; seguirán disponibles durante esta sesión.";
+  const announcements = page.locator("#announcements");
+  const warning = page.locator("#storage-warning");
+  await expect(warning).toBeHidden();
+
+  await page.getByRole("button", { name: "+ Nueva tarjeta" }).click();
+  await page.getByLabel("Título").fill("Sin guardar");
+  await page.getByRole("button", { name: "Guardar" }).click();
+  await expect(announcements).toHaveText(`${failure} Tarea creada: Sin guardar`);
+  await expect(warning).toHaveText(failure);
+  await expect(warning).toBeVisible();
+
+  await page.getByRole("heading", { name: "Sin guardar" }).dragTo(column(page, "Done"));
+  await expect(announcements).toHaveText(`${failure} Sin guardar movida a Done.`);
+
+  await page.getByRole("button", { name: "Borrar tarea: Sin guardar" }).click();
+  await expect(announcements).toHaveText(`${failure} Tarea borrada: Sin guardar`);
+});
+
+test("oculta el aviso cuando el guardado vuelve a funcionar", async ({ page }) => {
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    let failed = false;
+    Storage.prototype.setItem = function (...args) {
+      if (!failed) {
+        failed = true;
+        throw new DOMException("Quota exceeded", "QuotaExceededError");
+      }
+      return original.apply(this, args);
+    };
+  });
+  const warning = page.locator("#storage-warning");
+  await page.getByRole("button", { name: "Borrar tarea: Diseñar wireframes" }).click();
+  await expect(warning).toBeVisible();
+  await page.getByRole("button", { name: "Borrar tarea: Configurar GitHub Pages" }).click();
+  await expect(warning).toBeHidden();
+  await expect(page.locator("#announcements")).toHaveText("Tarea borrada: Configurar GitHub Pages");
+});

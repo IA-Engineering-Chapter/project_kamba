@@ -2,7 +2,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 
-const SKILL = "kanban-spec-guard@0.1.0";
+const SKILL = "kanban-spec-guard@0.1.1";
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 process.chdir(git("rev-parse", "--show-toplevel"));
 
