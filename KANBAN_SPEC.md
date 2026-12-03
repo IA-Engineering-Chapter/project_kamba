@@ -1,296 +1,146 @@
-# Kanban Board — Spec para GH copiliot
+# Tablero Kanban — Especificación
 
-## Objetivo
+Describe el comportamiento vigente del producto. Todo cambio funcional actualiza este documento, las pruebas y el README en el mismo PR.
 
-Construye un **Kanban estático** completo con HTML, CSS y JavaScript puro.
-Sin frameworks, sin dependencias npm, sin bundler.
-El resultado debe poder abrirse con doble clic en el navegador y desplegarse en GitHub Pages con cero configuración.
+## 1. Objetivo y stack
 
----
+Tablero Kanban estático, adaptable y accesible, publicable en GitHub Pages.
 
-## Stack
+- HTML5 semántico, CSS vanilla y JavaScript moderno.
+- Sin frameworks, librerías externas (tampoco por CDN), dependencias de producción ni paso de build.
+- La única dependencia de desarrollo permitida es `@playwright/test`. Node.js y npm solo se usan para las pruebas.
+- Debe abrirse con doble clic en `index.html` y funcionar servido desde la raíz.
 
-- **HTML5** semántico
-- **CSS3** vanilla (Grid + Flexbox + custom properties)
-- **JavaScript** ES6+ puro (`const`, `let`, arrow functions, `classList`, `dataset`)
-- **Sin** React, Vue, Tailwind, Bootstrap, jQuery ni ninguna librería externa
-
----
-
-## Estructura de archivos a crear
+## 2. Estructura
 
 ```
-kanban/
-├── index.html
-├── styles.css
-├── script.js
-└── README.md
+index.html                       # Estructura del tablero y del diálogo
+styles.css                       # Estilos, tokens, responsive y animación
+app.js                           # Estado, render, filtros, drag & drop y persistencia
+tests/kanban.spec.js             # Pruebas E2E
+tests/serve.js                   # Servidor estático para las pruebas
+playwright.config.js
+package.json
+package-lock.json
+README.md
+KANBAN_SPEC.md
+.gitignore
+.github/copilot-instructions.md  # Reglas de revisión
+.github/prompts/                 # Prompts de planificación
 ```
 
----
+La aplicación vive en la raíz: no crear `kanban/` ni `script.js`. No subir secretos, `node_modules/`, `test-results/` ni `playwright-report/`.
 
-## index.html — Requisitos
+`tests/serve.js` solo sirve `index.html`, `styles.css` y `app.js`. Si se agrega otro archivo de producción, hay que registrarlo allí.
 
-### Estructura del tablero
+## 3. Modelo de datos
 
-Tres columnas fijas en este orden:
-1. **To Do**
-2. **In Progress**
-3. **Done**
+| Campo | Regla |
+|---|---|
+| `id` | Texto no vacío, único y estable |
+| `title` | Obligatorio, sin espacios al inicio ni al final, máximo 100 caracteres |
+| `description` | Texto opcional (puede ser vacío), máximo 500 caracteres |
+| `priority` | `alta`, `media` o `baja` |
+| `status` | `todo`, `in-progress` o `done` |
 
-### Estructura de una card
-
-Cada card debe tener:
-- Badge de prioridad: `alta` / `media` / `baja`
-- Título de la tarea
-- Descripción corta
-- Atributo `draggable="true"`
-
-```html
-<div class="card" draggable="true" data-id="1" data-priority="alta">
-  <span class="priority-badge priority-alta">alta</span>
-  <h3 class="card-title">Título de la tarea</h3>
-  <p class="card-desc">Descripción corta de la tarea.</p>
-</div>
-```
-
-### Cards de ejemplo a incluir (mínimo 6, distribuidas entre columnas)
+### Tarjetas iniciales
 
 | Título | Descripción | Prioridad | Columna |
-|--------|-------------|-----------|---------|
+|---|---|---|---|
 | Diseñar wireframes | Crear los mockups de las pantallas principales | alta | To Do |
-| Configurar GitHub Pages | Habilitar el deploy automático desde main | media | To Do |
+| Configurar GitHub Pages | Preparar la publicación estática del proyecto | media | To Do |
 | Revisar pull requests | Revisar y aprobar los PRs pendientes del equipo | alta | In Progress |
-| Escribir tests unitarios | Cubrir las funciones de filtrado y drag & drop | baja | In Progress |
-| Actualizar README | Documentar el setup y el stack del proyecto | baja | Done |
-| Definir paleta de colores | Seleccionar los colores del sistema de diseño | media | Done |
+| Escribir pruebas E2E | Cubrir los flujos principales del tablero | baja | In Progress |
+| Actualizar README | Documentar el uso y las pruebas del proyecto | baja | Done |
+| Definir paleta de colores | Seleccionar los colores del sistema visual | media | Done |
 
-### Controles de filtro
+## 4. Requisitos funcionales
 
-Encima del tablero, una barra de filtros con 4 botones:
-- **Todas** (activo por defecto)
-- **Alta**
-- **Media**
-- **Baja**
+### 4.1 Tablero y tarjetas
 
-### Formulario para nueva card
+- Tres columnas fijas, en orden: **To Do**, **In Progress**, **Done**.
+- Cada tarjeta muestra título, descripción (si existe), distintivo de prioridad ("Alta prioridad", etc.) y botón de borrado.
+- El texto del usuario se inserta con `textContent`; nunca con `innerHTML`.
+- Cada columna muestra el número de tarjetas visibles.
+- Columna sin tarjetas visibles: "No hay tarjetas en esta columna." Con filtro activo: "No hay tarjetas con prioridad {alta|media|baja} en esta columna."
+- El pie muestra el total de tareas del tablero, sin importar el filtro.
 
-Un botón flotante o fijo `+ Nueva card` que al hacer clic muestra un modal/formulario con:
-- Campo: Título (input text, requerido)
-- Campo: Descripción (textarea)
-- Selector: Prioridad (select con opciones alta / media / baja)
-- Selector: Columna destino (select con To Do / In Progress / Done)
-- Botones: Guardar / Cancelar
+### 4.2 Filtros
 
----
+- Botones **Todas** (activo al cargar), **Alta**, **Media** y **Baja**.
+- Solo uno activo, indicado con `aria-pressed="true"`.
+- El filtro afecta a las tres columnas y sus contadores. No se persiste.
 
-## styles.css — Requisitos
+### 4.3 Crear tarjeta
 
-### Custom properties (variables CSS)
+- El botón **+ Nueva tarjeta** abre un `<dialog>` modal con el formulario limpio y el foco en Título.
+- Campos: Título (obligatorio), Descripción (opcional), Prioridad (por defecto `media`) y Columna (por defecto To Do).
+- Título y descripción se recortan antes de guardar.
+- Título vacío o solo con espacios: no se crea la tarjeta, se muestra "Escribe un título para la tarea.", el campo queda con `aria-invalid="true"`, asociado al error mediante `aria-describedby`, y recibe el foco. El error se limpia al escribir.
+- **Cancelar**, **×**, Escape y clic fuera cierran sin guardar. Un clic dentro no cierra.
+- Al cerrar, el foco vuelve al elemento que abrió el diálogo.
 
-```css
-:root {
-  --bg: #0d1117;
-  --bg-card: #161b22;
-  --bg-column: #1c2128;
-  --border: #30363d;
-  --text-primary: #e6edf3;
-  --text-secondary: #8b949e;
-  --accent: #39d98a;
+### 4.4 Borrar tarjeta
 
-  /* Prioridades */
-  --priority-alta: #dc2626;
-  --priority-media: #d97706;
-  --priority-baja: #16a34a;
+- El botón **×** (`aria-label="Borrar tarea: {título}"`) borra de inmediato, sin confirmación.
 
-  --radius: 8px;
-  --shadow: 0 4px 12px rgba(0,0,0,0.4);
-}
+### 4.5 Mover tarjetas
+
+- Arrastrar y soltar con la API nativa del navegador.
+- La columna destino se resalta mientras se arrastra encima.
+- Soltar en la misma columna no produce cambios.
+- Una tarjeta que entra en Done al soltarla se anima una vez (`complete-entry`). No se anima al cargar, filtrar ni crearla directamente en Done.
+
+### 4.6 Persistencia
+
+- Clave de `localStorage`: `project-kamba-kanban`. Formato: `{ "version": 1, "tasks": [...] }`.
+- Se guarda al crear, mover o borrar.
+- Sin datos guardados se cargan las tarjetas iniciales. Una lista vacía válida se respeta.
+- Con JSON corrupto, versión desconocida o alguna tarea inválida, se descarta lo guardado y se cargan las tarjetas iniciales.
+- Si el almacenamiento está bloqueado o falla, el tablero sigue funcionando en memoria sin errores no controlados. Si falla al guardar, se anuncia al usuario.
+
+## 5. Interfaz y accesibilidad
+
+- Interfaz en español; los nombres de las columnas se mantienen en inglés.
+- Tema oscuro. Colores base, de acento y de prioridad definidos como custom properties en `:root`.
+- Todos los controles tienen nombre accesible y foco visible.
+- Creación, borrado, movimiento y cambio de filtro se anuncian en una región `aria-live`.
+- Tres columnas en escritorio; apiladas a 760 px o menos. Sin desbordamiento horizontal a 390 px.
+- Con `prefers-reduced-motion: reduce`, animaciones y transiciones quedan prácticamente anuladas.
+
+## 6. Pruebas
+
+```bash
+npm ci
+npx playwright install chromium
+npm test
 ```
 
-### Layout
+Playwright levanta `tests/serve.js` en `http://127.0.0.1:4173`. Las pruebas E2E deben cubrir:
 
-- `body`: fondo `var(--bg)`, fuente `system-ui, -apple-system, sans-serif`
-- `.board`: CSS Grid de 3 columnas iguales con `gap: 16px`, padding lateral
-- `.column`: fondo `var(--bg-column)`, border-radius, padding interno, altura mínima de `500px`
-- `.column-header`: muestra nombre de columna + contador de cards (ej. "To Do · 2")
-- `.card`: fondo `var(--bg-card)`, border `1px solid var(--border)`, border-radius, padding, cursor grab
+- Carga inicial y contadores.
+- Creación y validación.
+- Cierre del diálogo (Cancelar, Escape, clic exterior).
+- Filtros, `aria-pressed` y contadores.
+- Drag & drop y animación de Done.
+- Borrado y estado vacío.
+- Persistencia tras recarga, datos inválidos, almacenamiento bloqueado y lista vacía.
+- Vista móvil.
 
-### Badges de prioridad
+## 7. Criterios de terminado
 
-```css
-.priority-badge {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 20px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-.priority-alta  { background: rgba(220,38,38,0.15);  color: var(--priority-alta);  border: 1px solid rgba(220,38,38,0.3);  }
-.priority-media { background: rgba(217,119,6,0.15);  color: var(--priority-media); border: 1px solid rgba(217,119,6,0.3);  }
-.priority-baja  { background: rgba(22,163,74,0.15);  color: var(--priority-baja);  border: 1px solid rgba(22,163,74,0.3);  }
-```
+- [ ] `npm test` pasa.
+- [ ] Sin errores en consola, `var`, `console.log` de depuración ni código comentado.
+- [ ] Se cumplen las reglas de `.github/copilot-instructions.md`.
+- [ ] Spec, README y pruebas reflejan el cambio.
+- [ ] El merge lo realiza una persona.
 
-### Estados visuales
+## 8. Fuera del alcance actual
 
-- `.card:hover`: sombra elevada, ligero translateY(-2px)
-- `.card.dragging`: opacidad 0.4
-- `.column.drag-over`: borde `2px dashed var(--accent)`, fondo ligeramente más claro
-- `.filter-btn.active`: fondo `var(--accent)`, color negro
-- Card oculta por filtro: `display: none`
+No implementar salvo que se pida: edición de tarjetas, reordenamiento dentro de una columna, mover tarjetas con teclado o controles alternativos al arrastre, columnas configurables, backend, cuentas de usuario y sincronización.
 
-### Animación columna Done
+**Limitación conocida:** mover tarjetas depende de arrastrar y soltar, sin alternativa por teclado.
 
-Cuando una card entra a la columna Done, aplica una animación CSS:
+## 9. Publicación
 
-```css
-@keyframes cardDone {
-  0%   { transform: scale(0.95); opacity: 0.6; }
-  60%  { transform: scale(1.03); }
-  100% { transform: scale(1);    opacity: 1;   }
-}
-.column-done .card {
-  animation: cardDone 0.35s ease-out;
-}
-```
-
-### Modal de nueva card
-
-- Overlay semitransparente que cubre toda la pantalla
-- Formulario centrado con fondo `var(--bg-column)`, border-radius, padding
-- Al hacer Escape o clic fuera del modal, se cierra
-
----
-
-## script.js — Requisitos
-
-### Drag & Drop
-
-Usar la API nativa del navegador (`dragstart`, `dragover`, `drop`, `dragend`):
-
-```javascript
-// Estructura base esperada
-function initDragAndDrop() {
-  // Hacer las cards arrastrables
-  // Marcar columnas como drop zones
-  // Al soltar: mover la card al nuevo contenedor
-  // Actualizar contadores de columnas
-  // Si la columna destino es "done": disparar animación
-}
-```
-
-### Filtros por prioridad
-
-```javascript
-function filterCards(priority) {
-  // 'all' muestra todas
-  // 'alta' | 'media' | 'baja' oculta las que no coinciden
-  // Actualiza el botón activo
-  // Actualiza los contadores de columna (solo cards visibles)
-}
-```
-
-### Crear nueva card
-
-```javascript
-function createCard({ title, description, priority, column }) {
-  // Genera un ID único (Date.now())
-  // Crea el elemento DOM con la estructura correcta
-  // Agrega al contenedor de la columna destino
-  // Reinicializa los event listeners de drag en la nueva card
-  // Actualiza el contador de la columna
-  // Cierra el modal
-}
-```
-
-### Contadores de columna
-
-La cabecera de cada columna muestra `"Nombre · N"` donde N es el número de cards visibles actualmente. Se actualiza al:
-- Mover una card con drag & drop
-- Filtrar por prioridad
-- Agregar una nueva card
-
-### Persistencia opcional (localStorage)
-
-Si tienes tiempo, guarda el estado del tablero en `localStorage` para que persista al recargar la página. No es obligatorio pero suma puntos.
-
----
-
-## README.md — Requisitos
-
-Debe incluir:
-
-```markdown
-# Kanban Board
-
-[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-39d98a)](URL_DEL_DEPLOY)
-
-Tablero Kanban estático construido con HTML, CSS y JavaScript puro.
-Proyecto desarrollado con GitHub Copilot durante el curso "Domina GitHub Copilot".
-
-## Stack
-- HTML5 semántico
-- CSS3 vanilla (Grid + Flexbox + custom properties)
-- JavaScript ES6+ puro
-
-## Features
-- Drag & drop nativo entre columnas
-- Filtrado de cards por prioridad (alta / media / baja)
-- Formulario para crear nuevas cards
-- Animación en columna Done
-- Diseño oscuro inspirado en GitHub
-
-## Cómo usar
-Abre `index.html` en el navegador, o visita el deploy en GitHub Pages.
-
-## Estructura
-kanban/
-├── index.html   # Estructura del tablero y las cards
-├── styles.css   # Estilos, variables CSS y animaciones
-├── script.js    # Drag & drop, filtros y creación de cards
-└── README.md    # Este archivo
-
-## Deploy
-Desplegado automáticamente en GitHub Pages desde la rama `main`.
-```
-
----
-
-## Criterios de calidad
-
-- [ ] El tablero se ve bien en pantallas de 1280px o más
-- [ ] Drag & drop funciona entre las 3 columnas sin errores en consola
-- [ ] Los filtros muestran/ocultan cards correctamente y actualizan contadores
-- [ ] El formulario valida que el título no esté vacío antes de crear la card
-- [ ] La animación de Done se dispara al soltar una card en esa columna
-- [ ] El código no usa `var`, no tiene `console.log` de debug, no tiene código comentado innecesario
-- [ ] El HTML es semántico: usa `<header>`, `<main>`, `<section>`, `<button>` donde corresponde
-- [ ] El CSS usa custom properties para todos los colores, no valores hardcodeados
-
----
-
-## Lo que NO debes hacer
-
-- ❌ Instalar ninguna dependencia npm
-- ❌ Crear un `package.json`
-- ❌ Usar `innerHTML` para renderizar HTML con datos del usuario (usa `createElement` + `textContent`)
-- ❌ Usar `document.write()`
-- ❌ Agregar librerías externas via CDN (ni jQuery, ni Animate.css, ni nada)
-- ❌ Crear más archivos de los especificados (solo `index.html`, `styles.css`, `script.js`, `README.md`)
-
----
-
-## Orden de construcción sugerido
-
-1. `index.html` — estructura base del tablero con las cards de ejemplo
-2. `styles.css` — variables, layout del board, columnas y cards
-3. Estilos de badges, filtros y modal
-4. `script.js` — drag & drop primero, luego filtros, luego formulario
-5. Animación de columna Done
-6. `README.md`
-7. Verificación final: abrir en el navegador y probar todo manualmente
-
----
-
-*Generado para uso con Claude Code — curso "Domina GitHub Copilot" · ED Team 2025*
+GitHub Pages, sirviendo la rama elegida desde la carpeta raíz (`/`), sin compilación.
