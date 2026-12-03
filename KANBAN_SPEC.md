@@ -27,6 +27,8 @@ KANBAN_SPEC.md
 .gitignore
 .github/copilot-instructions.md  # Reglas de revisión
 .github/prompts/                 # Prompts de planificación
+.github/skills/                  # Agent Skills del repositorio
+docs/                            # Propuestas y documentación de apoyo
 ```
 
 La aplicación vive en la raíz: no crear `kanban/` ni `script.js`. No subir secretos, `node_modules/`, `test-results/` ni `playwright-report/`.
